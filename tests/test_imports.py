@@ -7,7 +7,7 @@ import classgraphic  # noqa: F401
 
 
 def test_package_version():
-    assert classgraphic.__version__ == "0.9.2"
+    assert classgraphic.__version__ == "0.9.3"
 
 
 def test_essential_imports():
