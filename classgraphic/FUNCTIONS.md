@@ -8,6 +8,7 @@ Complete table of every public function in the `classgraphic` package.
 |--------------------------|------------|----------------------------------------------------------------------------------------------------------|
 | `class_imbalance_table`  | `table.py` | Bar/table breakdown of class counts for one set (or two, for comparison).                                |
 | `classification_table`   | `table.py` | scikit-learn classification report (precision, recall, F1, support) plus accuracy and balanced accuracy. |
+| `comparison_table`       | `table.py` | Compare metrics for two models or one model and a dummy model                                            |
 | `confusion_matrix_table` | `table.py` | Confusion matrix as a table, optionally normalized, with MCC.                                            |
 | `describe`               | `table.py` | `df.describe()` style stats table with extra quantiles and non-numerical feature stats.                  |
 | `prediction_table`       | `table.py` | Real vs predicted labels side by side with a match/mismatch marker.                                      |
@@ -22,6 +23,7 @@ Complete table of every public function in the `classgraphic` package.
 | `prediction_histogram` | `viz/distribution.py` | Histogram of predicted probabilities per class.                                |
 | `score_distribution`   | `viz/distribution.py` | Histogram of predicted scores split by the true class.                         |
 | `class_error`          | `viz/diagnostic.py`   | Prediction-error breakdown for each real class, optionally normalized.         |
+| `compare`              | `viz/compare.py`      | Compare metrics for two models or one model and a dummy model                  |
 | `det`                  | `viz/diagnostic.py`   | Detection error tradeoff (DET) curve (probit of FNR vs. FPR).                  |
 | `feature_importance`   | `viz/diagnostic.py`   | Feature importances or coefficients from a model.                              |
 | `precision_recall`     | `viz/diagnostic.py`   | Precision/recall curve with PR AUC and average precision.                      |

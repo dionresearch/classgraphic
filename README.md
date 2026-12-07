@@ -154,7 +154,7 @@ See the `notebooks` and `docs` folders on [github](https://github.com/dionresear
 
 # Requirements
 
-- Python 3.8 or later
+- Python 3.11 or later (tested on puthon 3.12, 3.13, 3.14)
 - numpy
 - pandas
 - plotly>=5.0
@@ -162,6 +162,15 @@ See the `notebooks` and `docs` folders on [github](https://github.com/dionresear
 - nbformat
 
 # Install
+
+`classgraphic` is a package on `pypi`, so at its simplest, installing `classgraphic` is as simple as:
+
+```sh
+pip install classgraphic
+```
+`
+But you might want to install as part of a specific environment and environment manager. In that case you'll have
+to create and/or activate that environment before the pip install. See details below.
 
 ## Conda
 
@@ -205,7 +214,7 @@ uv pip install --editable . --extra dev
 If you use another environment management create and activate your environment
 using the normal steps.
 
-Then execute:
+Then, from the source folder execute:
 
 ```sh
 python setup.py install
@@ -229,6 +238,11 @@ To install from github instead:
 pip install git+https://github.com/dionresearch/classgraphic
 ```
 
+Or for the current official release from pypi directly, as previously noted:
+
+```sh
+pip install classgraphic
+```
 
 # Tests
 
