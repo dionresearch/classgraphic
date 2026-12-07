@@ -19,6 +19,7 @@ jobs:
           activate-environment: classgraphic
           python-version: ${{ matrix.python-version }}
           auto-activate-base: false
+          miniconda-version: "latest"
       - shell: bash -l {0}
         run: |
           conda info
