@@ -9,10 +9,10 @@ from classgraphic.viz.diagnostic import (
     precision_recall,
     threshold,
 )
-from classgraphic.viz.performance import roc, cumulative_gains, lift, calibration
 from classgraphic.viz.distribution import (
     class_imbalance,
     prediction_histogram,
     score_distribution,
 )
 from classgraphic.viz.monitoring import missing, view, model_monitor, training_curve
+from classgraphic.viz.performance import roc, cumulative_gains, lift, calibration

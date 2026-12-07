@@ -1,5 +1,11 @@
 # History
 
+
+## 0.9.3 (2026-12-07)
+* update to doc
+* merged missing PR adding top to compare
+* added a few missing demos
+
 ## 0.9.2 (2026-09-15)
 * Version packaged initially for use on consulting engagement and merged back into public branch for public release once more.
 
