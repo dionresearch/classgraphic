@@ -2,7 +2,6 @@
 [![made-with-python](https://img.shields.io/badge/Made%20with-Python-1f425f.svg)](https://www.python.org/)
 [![image](https://img.shields.io/pypi/v/classgraphic.svg)](https://pypi.python.org/pypi/classgraphic) 
 ![Dev](https://github.com/dionresearch/classgraphic/actions/workflows/dev.yml/badge.svg)
-[![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/dionresearch/classgraphic/HEAD?labpath=notebooks%2FClassGraphic_iris_demo.ipynb)
 
 Interactive classification diagnostic plots for scikit-learn.
 
@@ -72,14 +71,6 @@ Interactive classification diagnostic plots for scikit-learn.
   - Log loss
 
 Available as both a visualization and a table with guided instructions.
-
-# Try it
-
-[![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/dionresearch/classgraphic/HEAD?labpath=notebooks%2FClassGraphic_iris_demo.ipynb)
-
-By trying it on binder, you'll see all the details and interactivity. The quickstart below
-has static images, but if you run these commands in a jupyter notebook, ipython or IDE you will
-be able to interact with them.
 
 # Guided instructions
 
