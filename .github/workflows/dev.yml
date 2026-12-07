@@ -28,7 +28,7 @@ jobs:
       - shell: bash -l {0}
         run: |
           conda install pandas scipy flake8 sphinx pandoc -y -q
-          pip install sphinx-bootstrap-theme myst-parser pydocstyle
+          python -m pip install sphinx-bootstrap-theme myst-parser pydocstyle
           python -m pip install .
 
       - shell: bash -l {0}
