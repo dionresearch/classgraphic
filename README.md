@@ -13,16 +13,17 @@ Interactive classification diagnostic plots for scikit-learn.
 
 # Major features:
 
-Plotly based tables for:
+## Plotly based tables for:
 
 - class_imbalance_table 
 - classification_table
+- comparison_table
 - confusion_matrix_table
 - describe (dataframe stats)
 - prediction_table
 - table
 
-And the following charts:
+## The following charts:
 
 - class_imbalance 
 - class_error
@@ -32,11 +33,45 @@ And the following charts:
 - precision_recall
 - roc
 - prediction_histogram
+- score_distribution
 - threshold
+- view
 
-For clustering:
+## Performance / calibration charts:
+
+- calibration
+- cumulative_gains
+- lift
+
+## monitoring a model in production:
+
+- model_monitor (performance / stability over time)
+- training_curve (training & validation loss per epoch)
+
+# For clustering:
+
 - Delauney triangulations
 - Voronoi tessalations
+
+## For comparisons:
+- compare two models with bar charts for these prediction metrics:
+  - accuracy
+  - precision
+  - recall
+  - f1
+  - f-beta
+  - specificity
+  - false positive rate
+  - balanced accuracy
+  - Cohen's kappa
+  - Matthew's correlation coefficient
+- and probability metrics:
+  - ROC AUC
+  - PR AUC
+  - Brier
+  - Log loss
+
+Available as both a visualization and a table with guided instructions.
 
 # Try it
 
@@ -45,6 +80,14 @@ For clustering:
 By trying it on binder, you'll see all the details and interactivity. The quickstart below
 has static images, but if you run these commands in a jupyter notebook, ipython or IDE you will
 be able to interact with them.
+
+# Guided instructions
+
+`Compare` plot and `comparison_report` (_comparing between two models provided or one model and a dummy random predictor_)
+both provide extra guidance, such as providing comments on the metrics, and
+with hover / tooltips explaining what a metric is.
+
+![comparison table](https://github.com/dionresearch/classgraphic/raw/main/docs/source/comparison.png)
 
 # Quickstart
 
@@ -120,6 +163,8 @@ See the `notebooks` and `docs` folders on [github](https://github.com/dionresear
 
 # Install
 
+## Conda
+
 If you use conda, create an environment named `classgraphic`, then activate it:
 
 - in Linux:
@@ -127,6 +172,35 @@ If you use conda, create an environment named `classgraphic`, then activate it:
 
 - In Windows:
 `conda activate pilot`
+
+## UV
+
+
+Alternatively, you can use [uv](https://docs.astral.sh/uv/) to manage the environment
+and dependencies.
+
+`uv sync` installs the project plus the dev dependencies declared in
+`pyproject.toml` into a managed virtual environment:
+
+```sh
+uv sync
+```
+
+Then run tools inside that environment with `uv run`:
+
+```sh
+uv run pytest tests/ -v
+```
+
+Or, if you prefer to manage the virtual environment manually:
+
+```sh
+uv venv
+.venv\Scripts\activate
+uv pip install --editable . --extra dev
+```
+
+## Other
 
 If you use another environment management create and activate your environment
 using the normal steps.
@@ -153,6 +227,24 @@ python setup.py develop
 To install from github instead:
 ```shell
 pip install git+https://github.com/dionresearch/classgraphic
+```
+
+
+# Tests
+
+To run the test suite, use `uv` to set up the environment, then run pytest:
+
+```sh
+uv sync
+uv run pytest tests/ -v
+```
+
+Tests are configured in `pyproject.toml`. If you prefer, you can skip the uv
+steps and install with `pip` instead:
+
+```sh
+python -m pip install -e . --extra dev
+python -m pytest tests/ -v
 ```
 
 
