@@ -1,6 +1,11 @@
 # History
 
+## 0.9.2 (2026-09-15)
+* Version packaged initially for use on consulting engagement and merged back into public branch for public release once more.
 
+## 0.3.2 - 0.9.1
+* Dion Research LLC customers only releases
+* 
 ## 0.3.1 (2023-09-20)
 * bugfix for describe with pandas 2.x
 
@@ -36,9 +41,9 @@ It was released to [github](https://github.com/dionresearch/classgraphic) and py
 
 ## Origins
 
-Inspired by Dion Research LLC Internal EDA/anomaly and end to end data science platform.
-A dozen charts and tables were initially designed to provide better diagnostic reporting.
-Some can also be used for exploratory or explanatory purposes.
+Inspired by Dion Research LLC Internal EDA/anomaly and end to end data science platform in 2016.
+A dozen charts and tables were initially designed as a module (v0.0.1) to provide better diagnostic reporting.
+Some can also be used for monitoring, exploratory or explanatory purposes.
 
 See:
 https://blog.dionresearch.com/2019/10/visualizations-explanatory-exploratory.html

@@ -1,4 +1,5 @@
 """common functions for table and viz."""
+
 from collections import Counter
 
 import numpy as np
@@ -64,7 +65,7 @@ def heatmap_colorscale(colorscale=None, template=None):
     template = table_template(template)
 
     # get colors from colorscale if it was specified
-    if type(colorscale) == list:
+    if type(colorscale) is list:
         colorscale_list = colorscale
     elif colorscale:
         colorscale_list = px.colors.get_colorscale(colorscale)
@@ -113,9 +114,29 @@ def missing_matrix(X):
     Returns:
         array of bool
     """
-    if type(X) == pd.DataFrame:
+    if type(X) is pd.DataFrame:
         return X.isnull()
     return np.isnan(X)
+
+
+def resolve(X, model, provided, is_pred):
+    """Resolve predictions / probabilities from models when not supplied.
+
+    Args:
+        X (DataFrame or 2d array): data array to evaluate for missing values.
+        model (sklearn model): sklearn model
+        provided (Dataframe or 1d array): predictions / probabilities
+        is_pred (bool): if True, return predictions else probabilities
+    """
+    if provided is not None:
+        return np.asarray(provided)
+    if model is None:
+        what = "predictions" if is_pred else "probabilities"
+        raise ValueError(
+            f"model is None but no {what} were provided; cannot derive "
+            f"{what}. Provide a fitted model or the corresponding *_a / *_b argument."
+        )
+    return np.asarray(model.predict_proba(X) if not is_pred else model.predict(X))
 
 
 def table_template(template=None):

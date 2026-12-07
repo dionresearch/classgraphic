@@ -1,4 +1,5 @@
 """Classification tables, in plotly and pandas format."""
+
 import plotly.graph_objects as go
 import plotly.express as px
 import numpy as np
@@ -68,30 +69,39 @@ def class_imbalance_table(
         df = pd.merge(df, df2, on="class", how="outer")
 
     if sort:
-        df.sort_values(by="class", ascending=ascending, inplace=True)
+        df = df.sort_values(by="class", ascending=ascending)
     total = y.shape
 
     title = (
         f"<b>Data set classes{condition}</b><br><sub>Total observations: {total})</sub>"
     )
 
-    fig = table(df, title=title, format=[None, ".3~f", ".3~f", ".3~f", None], named_index=False,
-                colorscale=colorscale, template=template)
+    fig = table(
+        df,
+        title=title,
+        format=[None, ".3~f", ".3~f", ".3~f", None],
+        named_index=False,
+        colorscale=colorscale,
+        template=template,
+    )
 
     if extended:
         return fig, df
     return fig
 
 
-def classification_table(model, y, y_pred, extended=False, colorscale=None, template=None, **kwargs):
+def classification_table(
+    model, y, y_pred, extended=False, colorscale=None, template=None, **kwargs
+):
     """Classification report table.
 
+    Renders the scikit-learn classification report (precision, recall, F1,
+    support per class) plus accuracy and balanced accuracy as a plotly table.
+
     Args:
+        model: scikit-learn model (displayed in title)
         y (series or array): usually, the target column for classification
         y_pred (series or array): predicted values
-        condition (str): added to title. Something like 'train', 'test', 'train and test', 'real and test'
-        sort (bool): if True, data will be sorted by class count
-        ascending (bool): if True, sort ascending, else descending
         extended (bool): return a dataframe, besides the Plotly table figure
         colorscale (str or list): plotly named colorscale (`blues`, `burgyl_r`...) or 2d list mapping
         template (str): template name to use - uses heatmap `colorscale`, not table colors to provide alternating colors
@@ -111,10 +121,10 @@ def classification_table(model, y, y_pred, extended=False, colorscale=None, temp
         y_pred,
     )
     df = pd.DataFrame.from_dict(cr_dict).T
-    df.reset_index(inplace=True)
+    df = df.reset_index()
     metric = df["index"].copy()
     df["index"] = "<b>" + df["index"] + "</b>"
-    df.rename({"index": "metric"}, axis=1, inplace=True)
+    df = df.rename({"index": "metric"}, axis=1)
 
     # plot
     if round(accuracy, 3) == round(balanced_accuracy, 3):
@@ -123,12 +133,147 @@ def classification_table(model, y, y_pred, extended=False, colorscale=None, temp
             f"<sub>Accuracy: {accuracy:.3f}"
         )
     else:
-        title = f"<b>{model} - Classification Report</b><br>" \
-                f"<sub>Accuracy: {accuracy:.3f}, Balanced Accuracy: {balanced_accuracy:.3f}"
+        title = (
+            f"<b>{model} - Classification Report</b><br>"
+            f"<sub>Accuracy: {accuracy:.3f}, Balanced Accuracy: {balanced_accuracy:.3f}"
+        )
 
-    fig = table(df, title, format=[None, ".3~f", ".3~f", ".3~f", None], colorscale=colorscale, template=template, **kwargs)
+    fig = table(
+        df,
+        title,
+        format=[None, ".3~f", ".3~f", ".3~f", None],
+        colorscale=colorscale,
+        template=template,
+        **kwargs,
+    )
     if extended:
         df["metric"] = metric
+        return fig, df
+    return fig
+
+
+def comparison_table(
+    model_a,
+    model_b=None,
+    X=None,
+    y=None,
+    y_pred_a=None,
+    y_pred_b=None,
+    y_prob_a=None,
+    y_prob_b=None,
+    labels=None,
+    average="default",
+    extended=False,
+    colorscale=None,
+    template=None,
+    **kwargs,
+):
+    """Comparison table.
+
+    Similar to the compare report, but in a table format.
+
+    Args:
+        model_a: the first model. May be a fitted sklearn model with a `predict`
+            method, or None (then y_pred_a/y_prob_a must be provided).
+        model_b: the second model. Same requirements as model_a, or None. If None,
+            a DummyClassifier is used.
+        X (DataFrame or ndarray): feature data matching y. Used to generate
+            predictions/probabilities when the corresponding *_a or *_b argument
+            is not provided.
+        y (array-like): true labels matching X.
+        y_pred_a (array-like): predictions from model A. If None and model_a is
+            provided, predictions are generated from model_a.
+        y_pred_b (array-like): predictions from model B. If None and model_b is
+            provided, predictions are generated from model_b.
+        y_prob_a (array-like): predicted probabilities from model A. If None and
+            model_a is provided, probabilities are generated from model_a.
+        labels (list): list of labels, optional.
+        y_prob_b (array-like): predicted probabilities from model B. If None and
+            model_b is provided, probabilities are generated from model_b.
+        n_cols (int): number of columns in the grid of subplots. Defaults to 2.
+        title (str): optional title for the figure.
+        average (str): default to 'binary' for single class, 'macro' for multiclass.
+            Can take None, 'micro', 'macro' or 'weighted'.
+        **kwargs: extra keyword arguments forwarded to
+            `plotly.subplots.make_subplots` layout (e.g. height, width).
+
+    Returns:
+        Figure: a plotly figure with grouped bar subplots comparing models A and B.
+    """
+    from classgraphic.metrics import compute_metrics, resolve
+    from sklearn.dummy import DummyClassifier
+    from sklearn.utils.multiclass import unique_labels
+
+    labels = unique_labels(np.asarray(y)) if labels is None else labels
+    if average == "default":
+        if len(labels) == 2:
+            average = "binary"
+        else:
+            average = "macro"
+
+    b_str = "Model B"
+    if model_b is None and y_pred_b is None and y_prob_b is None:
+        model_b = DummyClassifier(strategy="stratified", random_state=42)
+        if X is None and y is None:
+            raise ValueError(
+                "Model B is None and no X,y provided, can't fit a DummyClassifier"
+            )
+        if X is None:
+            X = y.copy()  # OK: it is a dummy classifier, doesn't use features
+        model_b.fit(X, y)
+        b_str = "DummyClassifier"
+        y_pred_b = model_b.predict(X)
+        y_prob_b = model_b.predict_proba(X)
+    else:
+        y_pred_b = resolve(X, model_b, y_pred_b, is_pred=True)
+    y_pred_a = resolve(X, model_a, y_pred_a, is_pred=True)
+
+    metrics = compute_metrics(
+        model_a, model_b, X, y, y_pred_a, y_pred_b, y_prob_a, y_prob_b, labels, average
+    )
+
+    data_dict = {
+        "metric": [],
+        "value_a": [],
+        "value_b": [],
+        "status": [],
+        "comment": [],
+    }
+    for metric in metrics:
+        a1 = ""
+        a2 = ""
+        b1 = ""
+        b2 = ""
+        if metric["value_a"] > metric["value_b"] and "higher" in metric["direction"]:
+            a1, a2 = "<b>", "</b>"
+            b1, b2 = "<i>", "</i>"
+        elif metric["value_a"] > metric["value_b"] and "lower" in metric["direction"]:
+            b1, b2 = "<b>", "</b>"
+            a1, a2 = "<i>", "</i>"
+        elif metric["value_a"] < metric["value_b"] and "higher" in metric["direction"]:
+            b1, b2 = "<b>", "</b>"
+            a1, a2 = "<i>", "</i>"
+        elif metric["value_a"] < metric["value_b"] and "lower" in metric["direction"]:
+            a1, a2 = "<b>", "</b>"
+            b1, b2 = "<i>", "</i>"
+        data_dict["metric"].append(metric["key"])
+        data_dict["value_a"].append(f"{a1}{metric['value_a']:.3f}{a2}")
+        data_dict["value_b"].append(f"{b1}{metric['value_b']:.3f}{b2}")
+        data_dict["status"].append(metric["res"]["status"])
+        if metric["res"]["status"] != "balanced":
+            data_dict["comment"].append(
+                "<sup>" + metric["res"]["comment"].replace("<br>", "") + "</sup>"
+            )
+        else:
+            data_dict["comment"].append(metric["direction"])
+    df = pd.DataFrame(data_dict)
+    fig = table(
+        df,
+        f"Metrics comparison, Model A vs {b_str}",
+        colorscale=colorscale,
+        template=template,
+    )
+    if extended:
         return fig, df
     return fig
 
@@ -257,68 +402,91 @@ def describe(X, colorscale=None, template=None, transpose=False, **kwargs):
     Returns:
         Figure (table)
     """
-    if type(X) == pd.DataFrame:
+    if type(X) is pd.DataFrame:
         df = X
-    elif type(X) == pd.Series:
+    elif type(X) is pd.Series:
         df = X.to_frame()
     else:
         df = pd.DataFrame(X)
 
     try:
-        stats = df.describe(percentiles=[.01, .25, .5, .75, .99], include="all", datetime_is_numeric=True).T
+        stats = df.describe(
+            percentiles=[0.01, 0.25, 0.5, 0.75, 0.99],
+            include="all",
+            datetime_is_numeric=True,
+        ).T
     except TypeError:  # pandas 2.x
-        stats = df.describe(percentiles=[.01, .25, .5, .75, .99], include="all").T
+        stats = df.describe(percentiles=[0.01, 0.25, 0.5, 0.75, 0.99], include="all").T
     stats.rename(
         columns={"25%": "25% (Q1)", "50%": "50% (median)", "75%": "75% (Q3)"},
-        inplace=True
     )
-    stats.fillna("", inplace=True)
+    stats = stats.fillna("")
     stats.index.name = "variable"
     if transpose:
         stats = stats.T
     title = f"<b>Statistics</b><br><sub>Dimensions: {df.shape}</sub>"
-    tab = table(stats.reset_index(), title, format=None, colorscale=colorscale, template=template, **kwargs)
+    tab = table(
+        stats.reset_index(),
+        title,
+        format=None,
+        colorscale=colorscale,
+        template=template,
+        **kwargs,
+    )
     return tab
 
 
 def prediction_table(model, y, y_pred, colorscale=None, template=None, **kwargs):
     """Real vs Prediction table.
 
+    Renders the true label alongside the predicted label, marking each row as
+    a match (✔️) or mismatch (❌) as a plotly table.
+
     Args:
-        model: scikit-learn model
-        y (series or array): the target column for classification
+        model: scikit-learn model (displayed in title)
+        y (series or array): usually, the target column for classification
         y_pred (series or array): predicted values
-        normalize (str)): one of None, 'true' (or synonym 'real'), 'pred', 'all'
-        extended (bool): return a dataframe, besides the Plotly table figure
         colorscale (str or list): plotly named colorscale (`blues`, `burgyl_r`...) or 2d list mapping
         template (str): template name to use - uses heatmap `colorscale`, not table colors to provide alternating colors
-        **kwargs: any Plotly kwargs for go.Heatmap
+        **kwargs: any Plotly kwargs for go.Table
 
     Returns:
         Figure (table)
     """
-    if type(y) == pd.DataFrame:
+    if type(y) is pd.DataFrame:
         df = y
-    elif type(y) == pd.Series:
+    elif type(y) is pd.Series:
         df = y.to_frame()
     else:
         df = pd.DataFrame(y)
-    name = df.columns.values[0]
-    df.reset_index(inplace=True)
+    name = str(df.columns.values[0])
+    df = df.reset_index()
     df2 = pd.DataFrame(y_pred)
     df = pd.concat([df, df2], axis=1, ignore_index=True)
-    df.drop(0, axis=1, inplace=True)  # removing "index"
+    df = df.drop(0, axis=1)  # removing "index"
     df.columns = [name + " (real)", name + " (pred)"]
     df["match"] = df[name + " (real)"] == df[name + " (pred)"]
-    df.reset_index(inplace=True)
-    df.loc[df["match"] == True, "match"] = "✔️"  # NOQA
-    df.loc[df["match"] == False, "match"] = "❌"  # NOQA
-    tab = table(df, title=f"<b>{model} - Real vs Predicted table</b>",
-                colorscale=colorscale, template=template, named_index=False, **kwargs)
+    df["match"] = df["match"].replace({True: "✔️", False: "❌"})
+    tab = table(
+        df,
+        title=f"<b>{model} - Real vs Predicted table</b>",
+        colorscale=colorscale,
+        template=template,
+        named_index=False,
+        **kwargs,
+    )
     return tab
 
 
-def table(df, title=None, format=None, colorscale=None, template=None, named_index=True, **kwargs):
+def table(
+    df,
+    title=None,
+    format=None,
+    colorscale=None,
+    template=None,
+    named_index=True,
+    **kwargs,
+):
     """Build generic plotly table.
 
     Args:
@@ -331,9 +499,9 @@ def table(df, title=None, format=None, colorscale=None, template=None, named_ind
     Returns:
         Figure (table)
     """
-    if type(df) == pd.Series:
+    if type(df) is pd.Series:
         df = df.to_frame()
-    elif type(df) != pd.DataFrame:
+    elif type(df) is not pd.DataFrame:
         df = pd.DataFrame(df)
 
     if len(df.columns) == 1:
@@ -348,10 +516,23 @@ def table(df, title=None, format=None, colorscale=None, template=None, named_ind
     row_text_color = complementary_hex_color(row_even_color)
 
     if named_index:
-        row_fill_color = [index_color, [row_odd_color, row_even_color, ] * int((df.shape[0] / 2) + 1)]
+        row_fill_color = [
+            index_color,
+            [
+                row_odd_color,
+                row_even_color,
+            ]
+            * int((df.shape[0] / 2) + 1),
+        ]
         font_size = [14] + [13] * (len(df.columns) - 1)
     else:
-        row_fill_color = [[row_odd_color, row_even_color, ] * int((df.shape[0] / 2) + 1)]
+        row_fill_color = [
+            [
+                row_odd_color,
+                row_even_color,
+            ]
+            * int((df.shape[0] / 2) + 1)
+        ]
         font_size = [13] * len(df.columns)
     data = [
         go.Table(
@@ -369,7 +550,6 @@ def table(df, title=None, format=None, colorscale=None, template=None, named_ind
                 align=["left", "center"],
                 font=dict(color=row_text_color, size=font_size),
                 format=format,
-
             ),
         )
     ]
@@ -383,8 +563,10 @@ def table(df, title=None, format=None, colorscale=None, template=None, named_ind
 
 if __name__ == "__main__":
     from sklearn.datasets import make_classification
+    from sklearn.ensemble import RandomForestClassifier
     from sklearn.linear_model import LogisticRegression
     from sklearn.model_selection import train_test_split
+    from classgraphic.metrics import hover
 
     random_state = 42
     np.random.seed(random_state)
@@ -402,6 +584,65 @@ if __name__ == "__main__":
     model.fit(X_train, y_train)
     y_score = model.predict_proba(X_test)[:, 1]
     y_pred = model.predict(X_test)
+
+    # CMPT
+    cmpt = comparison_table(model, None, X_test, y_test, y_pred, None, y_score, None)
+    cmpt.show(post_script=[hover])
+
+    # multiclass, LogisticRegression vs RandomForest
+    X, y = make_classification(
+        n_samples=2000,
+        n_features=20,
+        n_informative=10,
+        n_redundant=5,
+        n_classes=5,
+        n_clusters_per_class=2,  # Splits classes into multiple islands
+        class_sep=0.6,  # Lower than default (1.0) to increase overlap
+        flip_y=0.05,  # Adds 5% random label noise
+        random_state=42,
+    )
+    X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=42)
+
+    m_a = LogisticRegression(max_iter=1000, random_state=0).fit(X_tr, y_tr)
+    m_b = RandomForestClassifier(n_estimators=400, random_state=0).fit(X_tr, y_tr)
+
+    # passing no models, but predict and probabilities of both models
+    fig = comparison_table(
+        m_a,
+        m_b,
+        X_te,
+        y_te,
+    )
+    fig.show(post_script=[hover])
+
+    # cautious
+    X, y = make_classification(
+        n_samples=5000,
+        n_features=20,
+        n_classes=2,
+        weights=[0.91, 0.09],  # 88% Class 0, 12% Class 1
+        flip_y=0,  # Prevents random label noise from altering exact ratios
+        random_state=42,
+    )
+    X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=42)
+    m_a = RandomForestClassifier(random_state=0).fit(X_tr, y_tr)
+    m_b = RandomForestClassifier(
+        n_estimators=120,
+        random_state=0,
+    ).fit(X_tr, y_tr)
+
+    fig = comparison_table(
+        m_a,
+        m_b,
+        X_te,
+        y_te,
+        y_pred_a=m_a.predict(X_te),
+        y_pred_b=m_b.predict(X_te),
+        y_prob_a=m_a.predict_proba(X_te),
+        y_prob_b=m_b.predict_proba(X_te),
+        n_cols=5,
+    )
+    fig.show(post_script=[hover])
 
     # CT
     ct = classification_table(model, y_test, y_pred)
@@ -451,7 +692,7 @@ if __name__ == "__main__":
     table(y_test, title="y_test").show()
     table(y_pred, title="y_pred").show()
     # predictions
-    tab = prediction_table(y_test, y_pred)
+    tab = prediction_table(lr_model, y_test, y_pred)
     tab.show()
 
     # CT

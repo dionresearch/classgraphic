@@ -1,27 +1,35 @@
 """Essential components for quick visualization."""
+
+from classgraphic.metrics import (
+    brier,
+    pr_auc,
+    roc_auc,
+)
+
 from classgraphic.table import (
     class_imbalance_table,
     classification_table,
     confusion_matrix_table,
     describe,
     prediction_table,
-    table
+    table,
 )
 
 from classgraphic.template import set_default_template
 
 from classgraphic.viz import (
-    class_imbalance,
     class_error,
     det,
     feature_importance,
     missing,
+    model_monitor,
     precision_recall,
     roc,
-    prediction_histogram,
     threshold,
-    view
+    training_curve,
+    view,
 )
+from classgraphic.viz.distribution import class_imbalance, prediction_histogram
 import numpy as np
 import pandas as pd
 import plotly.express as px
