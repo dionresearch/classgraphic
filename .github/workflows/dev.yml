@@ -10,16 +10,17 @@ jobs:
         fail-fast: false
         matrix:
             os: ["ubuntu-latest"]
-            python-version: ["3.10", "3.9", "3.8"]
+            python-version: ["3.14", "3.13", "3.12"]
     steps:
       - uses: actions/checkout@v2
-      - uses: conda-incubator/setup-miniconda@v2
+      - uses: conda-incubator/setup-miniconda@v4
         with:
           auto-update-conda: true
           activate-environment: classgraphic
           python-version: ${{ matrix.python-version }}
           auto-activate-base: false
           miniconda-version: "latest"
+          environment-file: environment.yml
       - shell: bash -l {0}
         run: |
           conda info
