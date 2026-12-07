@@ -41,14 +41,24 @@ def missing(X, warning=True, **kwargs):
 
     # plot
     if missing_count:
-        missing_array = data.to_numpy(dtype=int)
-        fig = px.imshow(
-            missing_array,
-            x=data.columns.astype(str),
-            aspect="auto",
-            labels=dict(color="Missing Value (1 = True)"),
-            **kwargs,
-        )
+        try:
+            missing_array = data.to_numpy(dtype=int)
+            fig = px.imshow(
+                missing_array,
+                x=data.columns.astype(str),
+                aspect="auto",
+                labels=dict(color="Missing Value (1 = True)"),
+                **kwargs,
+            )
+        except AttributeError:
+            # already an array, no column names
+            missing_array = data
+            fig = px.imshow(
+                missing_array,
+                aspect="auto",
+                labels=dict(color="Missing Value (1 = True)"),
+                **kwargs,
+            )
         if warning:
             warnings.warn("The dataset has missing (None or NaN) values.")
     else:
