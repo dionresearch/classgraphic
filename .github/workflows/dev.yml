@@ -10,7 +10,7 @@ jobs:
         fail-fast: false
         matrix:
             os: ["ubuntu-latest"]
-            python-version: ["3.10", "3.9", "3.8"]
+            python-version: ["3.14", "3.13", "3.12"]
     steps:
       - uses: actions/checkout@v2
       - uses: conda-incubator/setup-miniconda@v2
@@ -35,8 +35,7 @@ jobs:
       - name: Lint
         shell: bash -l {0}
         run: |
-            flake8 --count --show-source --max-line-length=127 --ignore=F401 --statistics classgraphic/
-            flake8 --count --exit-zero --max-complexity=20 --max-line-length=127 --ignore=F401 --statistics classgraphic/
+            flake8 --count --max-complexity=20 --max-line-length=127 --ignore=F401,W503 --statistics classgraphic/
 
       - name: Code Documentation check
         shell: bash -l {0}
