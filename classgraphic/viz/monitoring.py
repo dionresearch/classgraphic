@@ -41,11 +41,12 @@ def missing(X, warning=True, **kwargs):
 
     # plot
     if missing_count:
+        missing_array = data.to_numpy(dtype=int)
         fig = px.imshow(
-            data,
-            contrast_rescaling="infer",
+            missing_array,
+            x=data.columns.astype(str),
             aspect="auto",
-            labels=dict(color="Missing Value (255 = True)"),
+            labels=dict(color="Missing Value (1 = True)"),
             **kwargs,
         )
         if warning:
@@ -379,20 +380,22 @@ if __name__ == "__main__":
         X, y, test_size=0.6, random_state=random_state
     )
 
-    # add 50 missing values
-    index = np.random.choice(X.size, 50, replace=False)
-    X_train.ravel()[index] = np.nan
-
-    # Missing values
-    fig = missing(X_train)
-    fig.show()
-
     # Fit the model
-    lr_model = LogisticRegression(max_iter=200)
+    lr_model = LogisticRegression(max_iter=100)
     lr_model.fit(X_train, y_train)
     y_probs = lr_model.predict_proba(X_test)
     y_pred = lr_model.predict(X_test)
 
     # view
     fig = view(X_test, y_test, y_pred)
+    fig.show()
+
+    # add 10 missing values
+    index = np.random.choice(X_train.size, 10, replace=False)
+    arr = X_train.to_numpy().copy()
+    arr.flat[index] = np.nan
+    X_train = pd.DataFrame(arr, index=X_train.index, columns=X_train.columns)
+
+    # Missing values
+    fig = missing(X_train)
     fig.show()
