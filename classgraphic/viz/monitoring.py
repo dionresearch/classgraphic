@@ -185,6 +185,98 @@ def model_monitor(
     return fig
 
 
+def training_curve(loss_history, val_loss=None, metrics=None, time=None, **kwargs):
+    """Training / Validation loss (or metric) curves.
+
+    The most standard visualization for diagnosing overfitting and underfitting during the
+    training process itself. Plots the training loss against the validation loss per epoch.
+
+    Args:
+        loss_history (list, ndarray, series, or dict): training loss, one value per epoch.
+            The metric is assumed to be a loss to be minimized (lower is better). If a dict, the
+            training loss is read from `loss_history["train"]` and the validation loss from
+            `loss_history["val_loss"]` (which may be None).
+        val_loss (list or ndarray): validation loss, one value per epoch, matching loss_history.
+        metrics (list of dict): optional, additional metrics to overlay, each formatted as
+            {"name": str, "train": [...], "val": [...]} where `val` may be None. Each metric
+            is plotted as its own pair of training/validation lines.
+        time (list or ndarray): optional time/epoch index. Defaults to a range index (0, 1, 2, ...)
+            when None. Used as the x-axis. Must be the same length as the losses.
+        **kwargs: any Plotly kwargs for `go.Scatter`
+
+    Returns:
+        Figure
+    """
+    if not isinstance(loss_history, dict):
+        if not isinstance(loss_history, (list, np.ndarray, pd.Series)):
+            raise ValueError(
+                "loss_history must be a list, ndarray, series or dict of losses."
+            )
+        train = np.asarray(loss_history, dtype=float)
+        val = np.asarray(val_loss, dtype=float) if val_loss is not None else None
+        if val is not None and len(val) != len(train):
+            raise ValueError("train and validation losses must be the same length.")
+    else:
+        train = np.asarray(loss_history["train"], dtype=float)
+        val = loss_history.get("val_loss")
+        val = None if val is None else np.asarray(val, dtype=float)
+
+    if time is None:
+        time = np.arange(len(train))
+    else:
+        time = np.asarray(time)
+        if len(time) != len(train):
+            raise ValueError("time must be the same length as the losses.")
+
+    # build the base loss curves
+    fig = go.Figure()
+    fig.add_trace(
+        go.Scatter(x=time, y=train, mode="lines+markers", name="Training", **kwargs)
+    )
+    if val is not None:
+        fig.add_trace(
+            go.Scatter(x=time, y=val, mode="lines+markers", name="Validation", **kwargs)
+        )
+
+    # optional additional metrics
+    if metrics:
+        for metric in metrics:
+            name = metric["name"]
+            m_train = np.asarray(metric["train"], dtype=float)
+            m_val = metric.get("val")
+            m_val = None if m_val is None else np.asarray(m_val, dtype=float)
+            fig.add_trace(
+                go.Scatter(
+                    x=time,
+                    y=m_train,
+                    mode="lines+markers",
+                    name=f"{name} (train)",
+                    **kwargs,
+                )
+            )
+            if m_val is not None:
+                fig.add_trace(
+                    go.Scatter(
+                        x=time,
+                        y=m_val,
+                        mode="lines+markers",
+                        name=f"{name} (val)",
+                        **kwargs,
+                    )
+                )
+
+    fig.update_layout(
+        title=(
+            "<b>Training & Validation Losses</b>"
+            if val is not None
+            else "<b>Training Losses</b>"
+        ),
+        xaxis_title="Epoch",
+        yaxis_title="Loss",
+    )
+    return fig
+
+
 def view(X, y_real, y_pred=None, nobs=10, extended=False, **kwargs):
     """Scatter view of X, for y and predicted.
 
@@ -304,95 +396,3 @@ if __name__ == "__main__":
     # view
     fig = view(X_test, y_test, y_pred)
     fig.show()
-
-
-def training_curve(loss_history, val_loss=None, metrics=None, time=None, **kwargs):
-    """Training / Validation loss (or metric) curves.
-
-    The most standard visualization for diagnosing overfitting and underfitting during the
-    training process itself. Plots the training loss against the validation loss per epoch.
-
-    Args:
-        loss_history (list, ndarray, series, or dict): training loss, one value per epoch.
-            The metric is assumed to be a loss to be minimized (lower is better). If a dict, the
-            training loss is read from `loss_history["train"]` and the validation loss from
-            `loss_history["val_loss"]` (which may be None).
-        val_loss (list or ndarray): validation loss, one value per epoch, matching loss_history.
-        metrics (list of dict): optional, additional metrics to overlay, each formatted as
-            {"name": str, "train": [...], "val": [...]} where `val` may be None. Each metric
-            is plotted as its own pair of training/validation lines.
-        time (list or ndarray): optional time/epoch index. Defaults to a range index (0, 1, 2, ...)
-            when None. Used as the x-axis. Must be the same length as the losses.
-        **kwargs: any Plotly kwargs for `go.Scatter`
-
-    Returns:
-        Figure
-    """
-    if not isinstance(loss_history, dict):
-        if not isinstance(loss_history, (list, np.ndarray, pd.Series)):
-            raise ValueError(
-                "loss_history must be a list, ndarray, series or dict of losses."
-            )
-        train = np.asarray(loss_history, dtype=float)
-        val = np.asarray(val_loss, dtype=float) if val_loss is not None else None
-        if val is not None and len(val) != len(train):
-            raise ValueError("train and validation losses must be the same length.")
-    else:
-        train = np.asarray(loss_history["train"], dtype=float)
-        val = loss_history.get("val_loss")
-        val = None if val is None else np.asarray(val, dtype=float)
-
-    if time is None:
-        time = np.arange(len(train))
-    else:
-        time = np.asarray(time)
-        if len(time) != len(train):
-            raise ValueError("time must be the same length as the losses.")
-
-    # build the base loss curves
-    fig = go.Figure()
-    fig.add_trace(
-        go.Scatter(x=time, y=train, mode="lines+markers", name="Training", **kwargs)
-    )
-    if val is not None:
-        fig.add_trace(
-            go.Scatter(x=time, y=val, mode="lines+markers", name="Validation", **kwargs)
-        )
-
-    # optional additional metrics
-    if metrics:
-        for metric in metrics:
-            name = metric["name"]
-            m_train = np.asarray(metric["train"], dtype=float)
-            m_val = metric.get("val")
-            m_val = None if m_val is None else np.asarray(m_val, dtype=float)
-            fig.add_trace(
-                go.Scatter(
-                    x=time,
-                    y=m_train,
-                    mode="lines+markers",
-                    name=f"{name} (train)",
-                    **kwargs,
-                )
-            )
-            if m_val is not None:
-                fig.add_trace(
-                    go.Scatter(
-                        x=time,
-                        y=m_val,
-                        mode="lines+markers",
-                        name=f"{name} (val)",
-                        **kwargs,
-                    )
-                )
-
-    fig.update_layout(
-        title=(
-            "<b>Training & Validation Losses</b>"
-            if val is not None
-            else "<b>Training Losses</b>"
-        ),
-        xaxis_title="Epoch",
-        yaxis_title="Loss",
-    )
-    return fig
