@@ -276,3 +276,46 @@ def calibration(model, y, y_probs, n_bins=10, **kwargs):
         **kwargs,
     )
     return fig
+
+
+if __name__ == "__main__":
+    from sklearn.datasets import load_iris
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.model_selection import train_test_split
+    from classgraphic.template import set_default_template
+
+    set_default_template("dion")
+
+    X, y = load_iris(return_X_y=True)
+    y = pd.Series(y, name="species")
+    X = pd.DataFrame(
+        X, columns=["sepal_length", "sepal_width", "petal_length", "petal_width"]
+    )
+
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.3, random_state=0
+    )
+
+    model = LogisticRegression(max_iter=1000)
+    model.fit(X_train, y_train)
+
+    # Multiclass ROC (One vs One)
+    fig = roc(model, y_test, model.predict_proba(X_test), ovo=True)
+    fig.show()
+
+    # Multiclass ROC (One vs Rest)
+    fig = roc(model, y_test, model.predict_proba(X_test), ovr=True)
+    fig.show()
+
+    # Binary: gains and lift need positive labels; keep class 0 vs the rest
+    binary = y_test == 0
+    probs = model.predict_proba(X_test)[:, 1]
+    fig = cumulative_gains(model, binary, probs)
+    fig.show()
+
+    fig = lift(model, binary, probs)
+    fig.show()
+
+    # Multiclass calibration chart
+    fig = calibration(model, y_test, model.predict_proba(X_test))
+    fig.show()
